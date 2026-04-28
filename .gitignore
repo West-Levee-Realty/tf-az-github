@@ -1,0 +1,31 @@
+# Terraform local working dirs and state
+**/.terraform/
+**/.terraform/*
+**/terraform.tfstate
+**/terraform.tfstate.backup
+**/.terraform.tfstate.lock.info
+**/crash.log
+
+# Generated tfvars (source of truth is config.json)
+**/terraform.auto.tfvars.json
+
+# OS/editor
+.DS_Store
+Thumbs.db
+
+# Ignore Terraform and local artifacts
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+
+.vscode/
+.DS_Store
+Thumbs.db
+logs/
+*.log
+
+**/plan_output.txt

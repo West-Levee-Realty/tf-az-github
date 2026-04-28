@@ -1,0 +1,12 @@
+{
+  "org": {
+    "name": "West Levee Realty",
+    "slug": "West-Levee-Realty",
+    "description": "West Levee Realty — property management",
+    "email": "support@wlvrlt.com",
+    "location": "United States",
+    "default_repository_permission": "none",
+    "members_can_create_repositories": false,
+    "members_can_create_public_repositories": false
+  }
+}

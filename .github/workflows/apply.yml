@@ -1,0 +1,41 @@
+name: West Levee Realty - Apply
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    name: Apply
+    runs-on: [self-hosted, linux, x64, gpu]
+    env:
+      CONFIG_PATH: west-levee-realty
+      OP_CONNECT_HOST: http://10.10.0.106:8080
+      OP_VAULT_ID: gi7znypovugeamg5cbswbesfce
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gather GitHub token from 1Password Connect
+        run: |
+          set -euo pipefail
+          OP_CONNECT_TOKEN=$(cat /etc/op-connect/connect-token)
+          echo "::add-mask::${OP_CONNECT_TOKEN}"
+          GH_TOKEN=$(curl -fsS \
+            -H "Authorization: Bearer ${OP_CONNECT_TOKEN}" \
+            "${OP_CONNECT_HOST}/v1/vaults/${OP_VAULT_ID}/items/buetynnltztm4bgvp7vqz3msdq" \
+            | jq -r '.fields[] | select(.label == "ghp") | .value')
+          echo "::add-mask::${GH_TOKEN}"
+          echo "TF_VAR_github_token=${GH_TOKEN}" >> "$GITHUB_ENV"
+
+      - name: Generate tfvars
+        run: make generate-tfvars
+
+      - name: Terraform init
+        working-directory: west-levee-realty/terraform
+        run: terraform init -no-color
+
+      - name: Terraform apply
+        working-directory: west-levee-realty/terraform
+        run: terraform apply -input=false -auto-approve -no-color
