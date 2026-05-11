@@ -11,30 +11,35 @@ on:
 
 permissions:
   contents: read
+  id-token: write
   pull-requests: write
 
 jobs:
   plan:
     name: Plan
-    runs-on: [self-hosted, linux, x64, gpu]
+    runs-on: ubuntu-latest
     env:
       CONFIG_PATH: west-levee-realty
-      OP_CONNECT_HOST: http://10.10.0.106:8080
-      OP_VAULT_ID: gi7znypovugeamg5cbswbesfce
+      ARM_USE_OIDC: "true"
+      ARM_USE_AZUREAD: "true"
+      ARM_CLIENT_ID: ${{ secrets.WLVRLT_ARM_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.WLVRLT_ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.WLVRLT_ARM_SUBSCRIPTION_ID }}
+      TF_VAR_github_app_pem_file: ${{ secrets.WLVRLT_GH_APP_PEM }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Gather GitHub token from 1Password Connect
-        run: |
-          set -euo pipefail
-          OP_CONNECT_TOKEN=$(cat /etc/op-connect/connect-token)
-          echo "::add-mask::${OP_CONNECT_TOKEN}"
-          GH_TOKEN=$(curl -fsS \
-            -H "Authorization: Bearer ${OP_CONNECT_TOKEN}" \
-            "${OP_CONNECT_HOST}/v1/vaults/${OP_VAULT_ID}/items/buetynnltztm4bgvp7vqz3msdq" \
-            | jq -r '.fields[] | select(.label == "ghp") | .value')
-          echo "::add-mask::${GH_TOKEN}"
-          echo "TF_VAR_github_token=${GH_TOKEN}" >> "$GITHUB_ENV"
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.9.5'
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.WLVRLT_ARM_CLIENT_ID }}
+          tenant-id: ${{ secrets.WLVRLT_ARM_TENANT_ID }}
+          subscription-id: ${{ secrets.WLVRLT_ARM_SUBSCRIPTION_ID }}
 
       - name: Generate tfvars
         run: make generate-tfvars

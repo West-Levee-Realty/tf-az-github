@@ -14,6 +14,8 @@ echo "Generating tfvars for ${CONFIG_PATH}..."
 
 jq '{
   github_org:                                  .org.slug,
+  github_app_id:                               .github_app.id,
+  github_app_installation_id:                  .github_app.installation_id,
   org_description:                             .org.description,
   org_email:                                   .org.email,
   org_location:                                .org.location,

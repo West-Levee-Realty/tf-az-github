@@ -3,8 +3,18 @@ variable "github_org" {
   type        = string
 }
 
-variable "github_token" {
-  description = "GitHub personal access token with org admin scope"
+variable "github_app_id" {
+  description = "GitHub App ID for org management"
+  type        = string
+}
+
+variable "github_app_installation_id" {
+  description = "GitHub App installation ID on the West-Levee-Realty org"
+  type        = string
+}
+
+variable "github_app_pem_file" {
+  description = "GitHub App private key (PEM format)"
   type        = string
   sensitive   = true
 }
